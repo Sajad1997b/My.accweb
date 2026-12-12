@@ -143,11 +143,11 @@ https://USERNAME.github.io/accountant-panel/
 | `sw.js` | Service Worker برای کش و نصب به‌صورت PWA |
 | `manifest.webmanifest` | تنظیمات نصب PWA |
 | `Vazirmatn-*.woff2`, `OFL.txt` | فونت وزیرمتن (معمولی و بولد) و مجوز آن |
-| `icon-192.png`, `icon-512.png`, `logo-full.png` | آیکون‌ها و لوگو |
+| `app-icon-192.png`, `app-icon-512.png`, `logo-full.png` | آیکون‌ها و لوگو |
 
 ## به‌روزرسانی پنل
 
-فایل‌های جدید را روی قبلی‌ها در مخزن پنل آپلود کنید. چون Service Worker کش می‌کند، نسخه جدید معمولاً **بار دوم** باز کردن دیده می‌شود. اگر نشد، یا عدد `unknown-acc-v3` را در `sw.js` بالا ببرید یا یک بار Hard Refresh بزنید.
+فایل‌های جدید را روی قبلی‌ها در مخزن پنل آپلود کنید. چون Service Worker کش می‌کند، نسخه جدید معمولاً **بار دوم** باز کردن دیده می‌شود. اگر نشد، یا عدد `unknown-acc-v6` را در `sw.js` بالا ببرید یا یک بار Hard Refresh بزنید.
 
 ## عیب‌یابی
 

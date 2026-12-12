@@ -1,7 +1,7 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07061c" id="tc">
-<link rel="icon" href="icon-192.png"><title>#UnKnOwN Accountant</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff" id="tc">
+<link rel="icon" href="logo-full.png"><link rel="apple-touch-icon" href="app-icon-192.png"><title>#UnKnOwN Accountant</title>
 <style>
 @font-face{font-family:Vazirmatn;src:url(Vazirmatn-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Vazirmatn;src:url(Vazirmatn-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -19,7 +19,7 @@ body::after{bottom:-25vmax;left:-15vmax;background:radial-gradient(circle,#19d3f
 .g::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,var(--hl)),transparent 38%,transparent 72%,rgba(255,255,255,calc(var(--hl)/2)))}
 .g>*{position:relative}
 header{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:6;margin:8px auto;width:calc(100% - 20px);max-width:1000px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:26px}
-header img{width:38px;height:38px;border-radius:11px}
+header img{height:clamp(56px,18vw,84px);width:auto}
 header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;font-size:clamp(14px,4.4vw,18px);background:var(--ac);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ib{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:19px}
 main{max-width:1000px;margin:0 auto;padding:6px 10px}
@@ -70,7 +70,7 @@ body.kb nav,body.kb .fab,body.kb #bar{display:none!important}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:12px}
 .br{height:8px;border-radius:4px;background:var(--ac);margin-bottom:8px}
 </style></head><body>
-<header class="g"><img src="icon-192.png" alt=""><b>#UnKnOwN Accountant</b><button class="ib g" id="sync" onclick="act(push)" title="ارسال به گیت‌هاب" style="display:none">⇅</button><button class="ib g" id="th" onclick="theme()" title="روز / شب">◐</button></header>
+<header class="g"><img src="logo-full.png" alt=""><b>#UnKnOwN Accountant</b><button class="ib g" id="sync" onclick="act(push)" title="ارسال به گیت‌هاب" style="display:none">⇅</button><button class="ib g" id="th" onclick="theme()" title="روز / شب">◐</button></header>
 <div id="t" class="g"></div><div id="bar" class="g"><button class="p" onclick="act(push)">تغییرات ذخیره‌نشده دارید — ارسال به گیت‌هاب</button></div>
 <main id="app"></main><div id="sh" onclick="if(event.target==this)shut()"><div class="g" id="shc"></div></div>
 <nav class="g" id="nav" style="display:none"><button data-t="tx" onclick="V={t:'tx'};go()"><i>☰</i>تراکنش‌ها</button><button data-t="acc" onclick="V={t:'acc'};go()"><i>▦</i>داشبورد</button><button data-t="sync" onclick="V={t:'sync'};go()"><i>⟳</i>همگام‌سازی</button></nav>
@@ -128,7 +128,7 @@ async function push(){const key=fromb64(S.key);if(!dirty)return toast('تغیی�
 async function mergePull(){if(!dirty){await pull();toast('دریافت شد (نسخه '+N+')');return go()}
  const r=await latest();const s=merge(D,r.db);M=r.m;N=r.n;r.db.close();dirty=1;toast('ادغام شد (هنوز ارسال نشده)\n'+mergeText(s));go()}
 // ---- دیتابیس
-const VER='3';
+const VER='6';
 addEventListener('focusin',e=>{if(e.target.matches('input:not([type=search]),textarea'))document.body.classList.add('kb')});
 addEventListener('focusout',()=>document.body.classList.remove('kb'));
 const q=(d,s,p=[])=>{const st=d.prepare(s);st.bind(p);const r=[];while(st.step())r.push(st.getAsObject());st.free();return r};
@@ -223,18 +223,25 @@ function txForm(id){const as=accs();if(!as.length){toast('اول از تب «د�
  window.TK=t.kind;sheet(`<div class=seg>${Object.entries(KL).map(x=>`<button class="${x[0]==t.kind?'on':''}" data-k=${x[0]} onclick="TK='${x[0]}';document.querySelectorAll('#shc .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==TK));$('#tw').style.display=TK=='transfer'?'block':'none'">${x[1]}</button>`).join('')}</div>
  <div class=f2><div><label>تاریخ</label><input id=x_d value="${esc(t.date)}" dir=ltr><div class=row style="margin-top:6px"><button onclick="x_d.value=today()">امروز</button><button onclick="x_d.value=yest()">دیروز</button></div></div><div><label>مبلغ (${cu()})</label><input id=x_a inputmode=numeric dir=ltr value="${t.amount?fm(t.amount):''}" oninput="this.value=(Ld(this.value).replace(/\\D/g,'')*1||'').toLocaleString('en-US')"></div></div>
  <div class=f2><div><label>از / روی کارت</label><select id=x_c>${op(t.account_id)}</select></div><div id=tw style="display:${t.kind=='transfer'?'block':'none'}"><label>به کارت</label><select id=x_t>${op(t.to_account_id||(as.find(a=>a.id!=t.account_id)||as[0]).id)}</select></div></div>
- <label>توضیح</label><input id=x_e list=dd value="${esc(t.description)}" placeholder="مثلاً: ناهار، بنزین…"><label>دسته</label><input id=x_k list=dc value="${esc(t.category)}" placeholder="اختیاری"><div class=chips>${cats().map(c=>`<button type=button onclick="x_k.value=this.textContent">${esc(c)}</button>`).join('')}</div>${dl('dd',`select description from transactions where description<>'' group by description order by max(id) desc limit 200`)}<datalist id=dc>${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <label>دسته</label><input id=x_k list=dc value="${esc(t.category)}" placeholder="اختیاری"><div class=chips>${cats().map(c=>`<button type=button onclick="x_k.value=this.textContent">${esc(c)}</button>`).join('')}</div><label>توضیح</label><input id=x_e list=dd value="${esc(t.description)}" placeholder="مثلاً: ناهار، بنزین…">${dl('dd',`select description from transactions where description<>'' group by description order by max(id) desc limit 200`)}<datalist id=dc>${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <div class=row><button class=p onclick="saveTxUI(${id||0})">${id?'ذخیره':'ثبت'}</button>${id?`<button class=d onclick="if(confirm('این تراکنش حذف شود؟')){tomb('transactions',${id},'tx');shut();go()}">حذف</button>`:''}<button onclick="shut()">انصراف</button></div>`);
  $('#sh').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT')saveTxUI(id||0)}}
 function saveTxUI(id){const n=+Ld(x_a.value).replace(/\D/g,'');try{saveTx(id,{kind:TK,date:x_d.value,amount:Math.round(n/U()),acc:x_c.value,to:x_t.value,desc:x_e.value,cat:x_k.value})}catch(e){return toast(e.message)}
  localStorage.setItem('ua-acc',x_c.value);shut();go();toast('✓ ثبت شد')}
 const GR=['#7b2ff7,#3b7bff','#0f8b8d,#19b3e6','#c2377a,#7b2ff7','#1e2b5c,#4a5bd4','#b35c00,#d62f4b'];
-function acc(){const b=bal(),total=b.reduce((s,a)=>s+a.b,0),[f,t]=range('month');
+const MN='فروردین,اردیبهشت,خرداد,تیر,مرداد,شهریور,مهر,آبان,آذر,دی,بهمن,اسفند'.split(',');let DM='';
+const mName=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+function months(){const now=today().slice(0,7),r=Q_('select min(date) a,max(date) b from transactions')[0];let m=r.a&&r.a.slice(0,7)<now?r.a.slice(0,7):now;const end=r.b&&r.b.slice(0,7)>now?r.b.slice(0,7):now,l=[];
+ while(m<=end){l.unshift(m);let[y,n]=m.split('/').map(Number);n++;if(n>12){n=1;y++}m=y+'/'+String(n).padStart(2,'0')}return l}
+const stepM=d=>{const l=months(),x=l[l.indexOf(DM)-d];if(x){DM=x;go()}};
+function acc(){const ml=months();if(!ml.includes(DM))DM=today().slice(0,7);const f=DM+'/01',t=DM+'/99',upto=Q_('select * from transactions where date<=?',[t]);
+ const b=accs().map(a=>{const o=Q_('select opening from accounts where id=?',[a.id])[0].opening;return{...a,b:upto.reduce((s,x)=>s+(x.account_id==a.id?(x.kind=='in'?x.amount:-x.amount):x.kind=='transfer'&&x.to_account_id==a.id?x.amount:0),o)}}),total=b.reduce((s,a)=>s+a.b,0);
  const mo=Q_('select * from transactions where date>=? and date<=?',[f,t]),sum=(k,id)=>mo.filter(x=>x.kind==k&&(!id||x.account_id==id)).reduce((s,x)=>s+x.amount,0);
  const by={};mo.filter(x=>x.kind=='out').forEach(x=>{const c=x.category||'بدون دسته';by[c]=(by[c]||0)+x.amount});const top=Object.entries(by).sort((x,y)=>y[1]-x[1]),max=top[0]?.[1];
- return`<div class="g c"><span class=m>موجودی کل (${cu()})</span><div><b class="num ${total>=0?'pos':'neg'}" style="font-size:28px">${fm(total)}</b></div></div><div class=tiles><div class=g><span class=m>واریز ماه</span><b class="pos num">${fm(sum('in'))}</b></div><div class=g><span class=m>هزینه ماه</span><b class="neg num">${fm(sum('out'))}</b></div><div class=g><span class=m>تعداد کارت</span><b>${b.length}</b></div></div>
+ const net=sum('in')-sum('out'),nm=Object.fromEntries(b.map(a=>[a.id,a.name]));
+ return`<div class="g c r"><button style="width:48px" onclick="stepM(-1)">‹</button><select onchange="DM=this.value;go()">${ml.map(m=>`<option value="${m}" ${m==DM?'selected':''}>${mName(m)}</option>`).join('')}</select><button style="width:48px" onclick="stepM(1)">›</button></div><div class="g c"><span class=m>موجودی کل در پایان ${mName(DM)} (${cu()})</span><div><b class="num ${total>=0?'pos':'neg'}" style="font-size:28px">${fm(total)}</b></div></div><div class=tiles><div class=g><span class=m>واریز</span><b class="pos num">${fm(sum('in'))}</b></div><div class=g><span class=m>هزینه</span><b class="neg num">${fm(sum('out'))}</b></div><div class=g><span class=m>خالص</span><b class="num ${net>=0?'pos':'neg'}">${fm(net)}</b></div></div><div class="m" style="text-align:center">${mo.length} تراکنش در این ماه</div>
  <div class=day>کارت‌ها</div><div class=cards>${b.map((a,i)=>`<div class=bc style="background:linear-gradient(135deg,${GR[i%GR.length]})" onclick="V={t:'mov',id:${a.id}};go()"><div class=r><b>${esc(a.name)}</b><span dir=ltr>•••• ${esc(a.c||'----')}</span></div><div><b class=num>${fm(a.b)}</b> ${cu()}</div><div class=r><span>واریز ماه ${fm(sum('in',a.id))}</span><span>هزینه ماه ${fm(sum('out',a.id))}</span></div><div class=row><button onclick="event.stopPropagation();Q.a='${a.id}';Q.p='all';Q.c=Q.k=Q.s='';V={t:'tx'};go()">تراکنش‌ها</button><button onclick="event.stopPropagation();accForm(${a.id})">ویرایش / حذف</button></div></div>`).join('')}</div>
- ${top.length?`<div class="g c"><b>هزینه این ماه به تفکیک دسته</b>${top.map(([c,v])=>`<div class=r><span>${esc(c)}</span><span class=num>${fm(v)}</span></div><div class=br style="width:${v/max*100}%"></div>`).join('')}</div>`:''}<button class="p fab" onclick="accForm()">＋ کارت جدید</button>`}
+ ${top.length?`<div class="g c"><b>هزینه ${mName(DM)} به تفکیک دسته</b>${top.map(([c,v])=>`<div class=r><span>${esc(c)}</span><span class=num>${fm(v)}</span></div><div class=br style="width:${v/max*100}%"></div>`).join('')}</div>`:''}${mo.length?`<div class=day>جزئیات ${mName(DM)}</div>${[...mo].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id).map(x=>`<div class="g c" onclick="txForm(${x.id})"><div class=r><b>${esc(x.description)||KL[x.kind]}</b><span class="num ${x.kind=='out'?'neg':x.kind=='in'?'pos':''}">${x.kind=='out'?'-':x.kind=='in'?'+':''}${fm(x.amount)}</span></div><div class=m>${x.date} · ${esc(nm[x.account_id])}${x.kind=='transfer'?' ← '+esc(nm[x.to_account_id]):''}${x.category?' · '+esc(x.category):''}</div></div>`).join('')}`:''}<button class="p fab" onclick="accForm()">＋ کارت جدید</button>`}
 function mov(){const a=bal().find(x=>x.id==V.id);let c=a.o;const r=Q_('select t.id,t.date,t.kind,t.description d,t.account_id s,t.amount m,y.name yn,x.name xn from transactions t join accounts x on x.id=t.account_id left join accounts y on y.id=t.to_account_id where t.account_id=? or t.to_account_id=? order by t.date,t.id',[a.id,a.id]);
  return`<div class="g c"><div class=r><b>${esc(a.name)}</b><b class="num ${a.b>=0?'pos':'neg'}">${fm(a.b)} ${cu()}</b></div><div class=row><button onclick="V={t:'acc'};go()">→ بازگشت</button><button onclick="accForm(${a.id})">ویرایش حساب</button></div></div><div class="g c"><div class="r m"><span>موجودی اولیه</span><span class=num>${fm(a.o)}</span></div></div>`+
  r.map(t=>{const d=t.kind=='in'?t.m:t.kind=='out'?-t.m:t.s==a.id?-t.m:t.m;c+=d;return`<div class="g c" onclick="txForm(${t.id})"><div class=r><b>${esc(t.d)||KL[t.kind]}</b><span class="num ${d>0?'pos':'neg'}">${d>0?'+':''}${fm(d)}</span></div><div class=r><span class=m>${t.date}${t.kind=='transfer'?' · '+esc(t.s==a.id?t.yn:t.xn):''}</span><span class="m num">${fm(c)}</span></div></div>`}).join('')}
