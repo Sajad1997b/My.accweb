@@ -3,6 +3,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07061c" id="tc">
 <link rel="icon" href="icon-192.png"><title>#UnKnOwN Accountant</title>
 <style>
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--tx:#17143f;--mu:#5d5b8a;--gl:rgba(255,255,255,.42);--gb:rgba(255,255,255,.75);--sh:rgba(90,70,200,.2);--hl:.38;--b1:#ece7ff;--b2:#d9eeff;--pos:#08965a;--neg:#d62f4b;--in:rgba(255,255,255,.45);--ac:linear-gradient(135deg,#a24bff,#3b7bff 55%,#19d3ff)}
 [data-t=dark]{--tx:#f2f0ff;--mu:#a9a7d8;--gl:rgba(28,22,70,.42);--gb:rgba(255,255,255,.2);--sh:rgba(0,0,0,.55);--hl:.16;--b1:#07061c;--b2:#0a1030;--pos:#38e394;--neg:#ff6f8a;--in:rgba(255,255,255,.08)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,7 +20,7 @@ body::after{bottom:-25vmax;left:-15vmax;background:radial-gradient(circle,#19d3f
 .g>*{position:relative}
 header{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:6;margin:8px auto;width:calc(100% - 20px);max-width:1000px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:26px}
 header img{width:38px;height:38px;border-radius:11px}
-header b{flex:1;direction:ltr;text-align:right;font-size:18px;background:var(--ac);-webkit-background-clip:text;background-clip:text;color:transparent}
+header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;font-size:clamp(14px,4.4vw,18px);background:var(--ac);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ib{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:19px}
 main{max-width:1000px;margin:0 auto;padding:6px 10px}
 .c{padding:14px;margin-bottom:12px}
@@ -54,11 +56,24 @@ nav i{font-style:normal;font-size:20px}
 .hero{text-align:center;padding:10px 0}.hero img{width:min(300px,70%);filter:drop-shadow(0 8px 30px rgba(120,80,255,.5))}
 .empty{text-align:center;color:var(--mu);padding:36px}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.f2{grid-template-columns:1fr}}
+/* .g مقدار position:relative دارد؛ این دو باید ثابت/چسبان بمانند */
+header.g{position:sticky}nav.g{position:fixed}
+body.dirty{padding-bottom:calc(168px + env(safe-area-inset-bottom))}body.dirty .fab{bottom:calc(156px + env(safe-area-inset-bottom))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{width:auto;min-height:34px;padding:2px 14px;font-size:13px}
+.cat{margin-top:8px}.cat span{flex:1}.cat button{width:auto;min-height:36px;padding:2px 14px;font-size:13px}
+/* چیدمان اپ: فقط محتوا اسکرول می‌شود و منو جزو چیدمان است، نه شناور */
+body{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0}body.dirty{padding:0}
+header.g{flex:none}main{flex:1;min-height:0;overflow-y:auto;width:100%;padding-bottom:90px}body.dirty main{padding-bottom:170px}
+nav.g{position:relative;flex:none;left:auto;bottom:auto;transform:none;margin:4px auto calc(8px + env(safe-area-inset-bottom))}
+body.kb nav,body.kb .fab,body.kb #bar{display:none!important}
+.bc{color:#fff;border-radius:22px;padding:16px;cursor:pointer;box-shadow:0 10px 26px var(--sh)}.bc .num{font-size:22px}.bc button{min-height:34px;padding:2px;font-size:13px;color:#fff}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:12px}
+.br{height:8px;border-radius:4px;background:var(--ac);margin-bottom:8px}
 </style></head><body>
 <header class="g"><img src="icon-192.png" alt=""><b>#UnKnOwN Accountant</b><button class="ib g" id="sync" onclick="act(push)" title="ارسال به گیت‌هاب" style="display:none">⇅</button><button class="ib g" id="th" onclick="theme()" title="روز / شب">◐</button></header>
 <div id="t" class="g"></div><div id="bar" class="g"><button class="p" onclick="act(push)">تغییرات ذخیره‌نشده دارید — ارسال به گیت‌هاب</button></div>
 <main id="app"></main><div id="sh" onclick="if(event.target==this)shut()"><div class="g" id="shc"></div></div>
-<nav class="g" id="nav" style="display:none"><button data-t="tx" onclick="V={t:'tx'};go()"><i>☰</i>تراکنش‌ها</button><button data-t="acc" onclick="V={t:'acc'};go()"><i>▭</i>حساب‌ها</button><button data-t="sync" onclick="V={t:'sync'};go()"><i>⟳</i>همگام‌سازی</button></nav>
+<nav class="g" id="nav" style="display:none"><button data-t="tx" onclick="V={t:'tx'};go()"><i>☰</i>تراکنش‌ها</button><button data-t="acc" onclick="V={t:'acc'};go()"><i>▦</i>داشبورد</button><button data-t="sync" onclick="V={t:'sync'};go()"><i>⟳</i>همگام‌سازی</button></nav>
 <script src="scrypt.js"></script><script src="sql-wasm.js"></script>
 <script>
 const $=s=>document.querySelector(s),enc=new TextEncoder,dec=new TextDecoder,subtle=crypto.subtle;
@@ -86,7 +101,7 @@ async function lockSave(){if(!navigator.credentials?.create)throw Error('قفل 
  const iv=rnd(12),data=new Uint8Array(await subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(S))));await kv('put','cfg',{cred,mode,iv,data});return mode}
 async function unlock(c){const k=await wrapKey(c.mode,c.cred);S=JSON.parse(dec.decode(await subtle.decrypt({name:'AES-GCM',iv:c.iv},k,c.data)))}
 // ---- گیت‌هاب
-let S,D,M,N,HEAD,TREE,F,SQL,dirty=0,V={t:'tx'},Q={p:'month',a:'',k:'',s:''};
+let S,D,M,N,HEAD,TREE,F,SQL,dirty=0,V={t:'tx'},Q={p:'month',a:'',k:'',s:'',c:''};
 const GH=async(m,p,b,raw)=>{const r=await fetch('https://api.github.com/repos/'+S.repo+p,{method:m,headers:{Authorization:'Bearer '+S.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'},body:(m==='GET'||!b)?undefined:JSON.stringify(b)});
  if(!r.ok)throw Error(r.status==401?'توکن نامعتبر یا منقضی است':r.status==404?'مخزن پیدا نشد':'خطای گیت‌هاب '+r.status);return raw?new Uint8Array(await r.arrayBuffer()):r.json()};
 async function remote(){S.br=(await GH('GET','')).default_branch;HEAD=(await GH('GET','/git/ref/heads/'+S.br)).object.sha;TREE=(await GH('GET','/git/commits/'+HEAD)).tree.sha;
@@ -95,7 +110,7 @@ const blob=sha=>GH('GET','/git/blobs/'+sha,0,1);
 async function latest(){await remote();const key=fromb64(S.key),vs=Object.keys(F).filter(p=>/^versions\/\d{6}_/.test(p)).sort();if(!vs.length)throw Error('هنوز نسخه‌ای روی مخزن نیست');
  const p=vs.pop(),m=JSON.parse(dec.decode(await dec_(key,await blob(F[p]))));const db=new SQL.Database(await dec_(key,await blob(F['blobs/'+m.db+'.enc'])));
  if(!q(db,'pragma table_info(accounts)').some(c=>c.name=='uid'))throw Error('دیتای گیت‌هاب با نسخه قدیمی برنامه رایانه است. یک بار برنامه رایانه (نسخه جدید) را باز و همگام کنید.');
- db.run('PRAGMA foreign_keys=ON');return{m,n:+p.slice(9,15),db}}
+ migrate(db);db.run('PRAGMA foreign_keys=ON');return{m,n:+p.slice(9,15),db}}
 async function pull(){const r=await latest();M=r.m;N=r.n;D=r.db;dirty=0}
 async function connect(repo,token,pw){S={repo:repo.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//,'').replace(/\.git$|\/$/g,''),token:token.trim()};
  await remote();if(!F['meta.json'])throw Error('در این مخزن بکاپی نیست');const meta=JSON.parse(dec.decode(await blob(F['meta.json'])));
@@ -113,6 +128,9 @@ async function push(){const key=fromb64(S.key);if(!dirty)return toast('تغیی�
 async function mergePull(){if(!dirty){await pull();toast('دریافت شد (نسخه '+N+')');return go()}
  const r=await latest();const s=merge(D,r.db);M=r.m;N=r.n;r.db.close();dirty=1;toast('ادغام شد (هنوز ارسال نشده)\n'+mergeText(s));go()}
 // ---- دیتابیس
+const VER='3';
+addEventListener('focusin',e=>{if(e.target.matches('input:not([type=search]),textarea'))document.body.classList.add('kb')});
+addEventListener('focusout',()=>document.body.classList.remove('kb'));
 const q=(d,s,p=[])=>{const st=d.prepare(s);st.bind(p);const r=[];while(st.step())r.push(st.getAsObject());st.free();return r};
 const Q_=(s,p)=>q(D,s,p),run=(s,p=[])=>{D.run(s,p);dirty=1};
 let LAST=0;const now=()=>LAST=Math.max(Date.now(),LAST+1),uid=()=>[...rnd(16)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -132,12 +150,21 @@ function saveTx(id,o){const d=nd(o.date);if(!d)throw Error('تاریخ معتب�
  const v=[d,o.kind,+o.acc,to,o.amount,o.desc.trim(),o.cat.trim(),now()];
  id?run('update transactions set date=?,kind=?,account_id=?,to_account_id=?,amount=?,description=?,category=?,updated_at=? where id=?',[...v,id]):run('insert into transactions(date,kind,account_id,to_account_id,amount,description,category,updated_at,uid) values(?,?,?,?,?,?,?,?,?)',[...v,uid()])}
 const tomb=(table,id,kind)=>{const r=Q_(`select uid from ${table} where id=?`,[id])[0];run(`delete from ${table} where id=?`,[id]);if(r)run('insert or replace into deleted(uid,kind,deleted_at) values(?,?,?)',[r.uid,kind,now()])};
+// ---- دسته‌ها (هم‌قاعده با db.py)
+const migrate=d=>d.run('create table if not exists categories(name text primary key,active integer not null default 1,updated_at integer not null default 0)');
+const cats=()=>Q_(`select n.name from (select name from categories where active=1 union select category from transactions where category<>'' and category not in (select name from categories)) n order by (select count(*) from transactions t where t.category=n.name) desc,n.name`).map(x=>x.name);
+const putCat=(n,a)=>run('insert or replace into categories(name,active,updated_at) values(?,?,?)',[n,a,now()]);
+function addCat(n){n=(n||'').trim();if(!n)throw Error('نام دسته را وارد کنید');if(cats().includes(n))throw Error('این دسته از قبل وجود دارد');putCat(n,1)}
+function renCat(i){const o=cats()[i],n=prompt('نام جدید دسته (تراکنش‌های آن هم عوض می‌شوند)',o);if(n==null||n.trim()==o)return;addCat(n);putCat(o,0);run('update transactions set category=?,updated_at=? where category=?',[n.trim(),now(),o]);go()}
+function delCat(i){const o=cats()[i];if(!confirm(`دسته «${o}» حذف شود؟ تراکنش‌های قبلی تغییر نمی‌کنند.`))return;putCat(o,0);go()}
+const newCat=()=>{addCat($('#nc').value);go()};
+const catCard=()=>`<div class="g c"><label style="margin-top:0">دسته‌بندی‌ها</label><div class=r><input id=nc placeholder="نام دسته جدید" onkeydown="if(event.key=='Enter')act(newCat)"><button class=p style="width:auto" onclick="act(newCat)">افزودن</button></div>${cats().map((c,i)=>`<div class="r cat"><span>${esc(c)}</span><button onclick="act(renCat,${i})">تغییر نام</button><button class=d onclick="act(delCat,${i})">حذف</button></div>`).join('')}</div>`;
 // ---- ادغام (هم‌قاعده با merge.py در برنامه رایانه)
 function merge(L,R){
  const A=d=>{const o={};q(d,'select id,uid,name,opening,card_last4 card,updated_at upd from accounts').forEach(a=>o[a.uid]=a);return o};
  const T=d=>{const o={};q(d,'select t.id,t.uid,t.date,t.kind,a.uid acc,b.uid "to",t.amount,t.description "desc",t.category cat,t.updated_at upd from transactions t join accounts a on a.id=t.account_id left join accounts b on b.id=t.to_account_id').forEach(t=>o[t.uid]=t);return o};
  const X=d=>{const o={};q(d,'select uid,kind,deleted_at at from deleted').forEach(r=>o[r.uid]=[r.kind,r.at]);return o};
- const la=A(L),ra=A(R),lt=T(L),rt=T(R),tb=X(L),rb=X(R),st={ta:0,tu:0,td:0,aa:0,au:0,ad:0,un:[]};
+ const la=A(L),ra=A(R),lt=T(L),rt=T(R),tb=X(L),rb=X(R),st={ta:0,tu:0,td:0,aa:0,au:0,ad:0,un:[],cc:0};
  for(const u in rb)if(!tb[u]||tb[u][1]<rb[u][1])tb[u]=rb[u];
  const fa={};for(const u in la)fa[u]={...la[u]};const al={};
  for(const u in ra){const a=ra[u];if(fa[u]){if(a.upd>fa[u].upd)Object.assign(fa[u],{name:a.name,opening:a.opening,card:a.card,upd:a.upd});continue}
@@ -160,24 +187,28 @@ function merge(L,R){
    if(lt[u]){if(['date','kind','acc','to','amount','desc','cat'].some(k=>lt[u][k]!=t[k]))st.tu++;L.run('update transactions set date=?,kind=?,account_id=?,to_account_id=?,amount=?,description=?,category=?,updated_at=? where uid=?',[...v,u])}
    else{L.run('insert into transactions(date,kind,account_id,to_account_id,amount,description,category,updated_at,uid) values(?,?,?,?,?,?,?,?,?)',[...v,u]);st.ta++}}
   for(const u in tb)L.run('insert or replace into deleted(uid,kind,deleted_at) values(?,?,?)',[u,tb[u][0],tb[u][1]]);
+  const lc={};q(L,'select name,updated_at u from categories').forEach(c=>lc[c.name]=c.u);
+  q(R,'select name,active,updated_at u from categories').forEach(c=>{if(!(c.name in lc)||c.u>lc[c.name]){L.run('insert or replace into categories(name,active,updated_at) values(?,?,?)',[c.name,c.active,c.u]);st.cc++}});
   L.run('COMMIT')}catch(e){try{L.run('ROLLBACK')}catch{}throw e}
  dirty=1;return st}
-const mergeText=s=>[s.ta&&s.ta+' تراکنش جدید',s.tu&&s.tu+' تراکنش به‌روز شد',s.td&&s.td+' تراکنش حذف شد',s.aa&&s.aa+' حساب جدید',s.au&&s.au+' حساب به‌روز شد',s.ad&&s.ad+' حساب حذف شد',s.un.length&&'حساب هم‌نام یکی شد: '+s.un.join('، ')].filter(Boolean).join(' · ')||'تغییری لازم نبود';
+const mergeText=s=>[s.ta&&s.ta+' تراکنش جدید',s.tu&&s.tu+' تراکنش به‌روز شد',s.td&&s.td+' تراکنش حذف شد',s.aa&&s.aa+' حساب جدید',s.au&&s.au+' حساب به‌روز شد',s.ad&&s.ad+' حساب حذف شد',s.cc&&s.cc+' تغییر در دسته‌ها',s.un.length&&'حساب هم‌نام یکی شد: '+s.un.join('، ')].filter(Boolean).join(' · ')||'تغییری لازم نبود';
 // ---- رابط
 function toast(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',4500)}
 async function act(f,...a){try{await f(...a)}catch(e){toast(e.message||String(e))}}
 const shut=()=>$('#sh').style.display='none',sheet=h=>{$('#shc').innerHTML=h;$('#sh').style.display='flex'};
-function go(){const v=V;$('#bar').style.display=dirty?'block':'none';$('#nav').style.display=D?'flex':'none';$('#sync').style.display=D?'grid':'none';
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(v.t=='mov'?'acc':v.t)));scrollTo(0,0);
+function go(){const v=V;$('#bar').style.display=dirty?'block':'none';document.body.classList.toggle('dirty',!!dirty);$('#nav').style.display=D?'flex':'none';$('#sync').style.display=D?'grid':'none';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(v.t=='mov'?'acc':v.t)));$('#app').scrollTop=0;
  if(!D&&v.t!='setup'&&v.t!='lock')return;$('#app').innerHTML=({setup,lock,tx,acc,mov,sync})[v.t]();if(v.t=='tx')list()}
 const setup=()=>`<div class=hero><img src=logo-full.png alt="UnKnOwN"><div class=m>اطلاعات رمزنگاری‌شده روی گیت‌هاب خودتان می‌ماند</div></div><div class="g c"><label style="margin-top:0">آدرس مخزن</label><input id=r dir=ltr placeholder="user/repo" autocapitalize=off autocomplete=off><label>توکن گیت‌هاب (Contents: Read and write)</label><input id=k dir=ltr type=password autocomplete=off><label>رمز رمزنگاری</label><input id=p type=password><div class=row><button class=p onclick="act(()=>connect($('#r').value,$('#k').value,$('#p').value).then(()=>{V={t:'tx'};go()}))">اتصال و فعال‌سازی قفل دستگاه</button></div></div>`;
 const lock=()=>`<div class=hero><img src=logo-full.png alt="UnKnOwN"></div><div class="g c" style="text-align:center"><p>برای باز کردن، قفل دستگاه را تأیید کنید</p><button class=p onclick="boot()">باز کردن</button><div class=row><button class=d onclick="if(confirm('اتصال این مرورگر پاک شود؟'))kv('del','cfg').then(()=>location.reload())">پاک کردن اتصال</button></div></div>`;
 function tx(){const o=accs().map(a=>`<option value="${a.id}" ${Q.a==a.id?'selected':''}>${esc(a.name)}</option>`).join('');
  return`<div class=tiles id=sm></div><div class="g c"><div class=grid><select onchange="Q.p=this.value;list()">${[['today','امروز'],['month','این ماه'],['prev','ماه قبل'],['all','همه']].map(x=>`<option value=${x[0]} ${Q.p==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
  <select onchange="Q.a=this.value;list()"><option value="">همه کارت‌ها</option>${o}</select><select onchange="Q.k=this.value;list()"><option value="">همه انواع</option>${Object.entries(KL).map(x=>`<option value=${x[0]} ${Q.k==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
+ <select onchange="Q.c=this.value;list()"><option value="">همه دسته‌ها</option><option value="-" ${Q.c=='-'?'selected':''}>بدون دسته</option>${cats().map(c=>`<option value="=${esc(c)}" ${Q.c=='='+c?'selected':''}>${esc(c)}</option>`).join('')}</select>
  <input type=search placeholder="جستجو در توضیح و دسته…" value="${esc(Q.s)}" oninput="Q.s=this.value;list()"></div></div><div id=l></div><button class="p fab" onclick="txForm()">＋ تراکنش جدید</button>`}
 function list(){const[a,b]=range(Q.p);let s='select t.*,x.name an,y.name bn from transactions t join accounts x on x.id=t.account_id left join accounts y on y.id=t.to_account_id where 1=1',p=[];
  if(a){s+=' and t.date>=?';p.push(a)}if(b){s+=' and t.date<=?';p.push(b)}if(Q.a){s+=' and (t.account_id=? or t.to_account_id=?)';p.push(+Q.a,+Q.a)}if(Q.k){s+=' and t.kind=?';p.push(Q.k)}
+ if(Q.c){s+=' and t.category=?';p.push(Q.c.slice(1))}
  if(Q.s){s+=' and (t.description like ? or t.category like ?)';p.push('%'+Q.s+'%','%'+Q.s+'%')}
  const r=Q_(s+' order by t.date desc,t.id desc',p),days={};let ox=0,oi=0;r.forEach(t=>{const d=days[t.date]||(days[t.date]=[0,0]);if(t.kind=='out'){d[0]+=t.amount;ox+=t.amount}if(t.kind=='in'){d[1]+=t.amount;oi+=t.amount}});
  $('#sm').innerHTML=`<div class=g><span class=m>هزینه</span><b class="neg num">${fm(ox)}</b></div><div class=g><span class=m>واریز</span><b class="pos num">${fm(oi)}</b></div><div class=g><span class=m>خالص</span><b class="num ${oi-ox>=0?'pos':'neg'}">${fm(oi-ox)}</b></div>`;
@@ -185,19 +216,25 @@ function list(){const[a,b]=range(Q.p);let s='select t.*,x.name an,y.name bn from
   const sg=t.kind=='out'?-1:1,cl=t.kind=='out'?'neg':t.kind=='in'?'pos':'';
   h+=`<div class="g c" onclick="txForm(${t.id})"><div class=r><b>${esc(t.description)||KL[t.kind]}</b><span class="num ${cl}">${sg<0?'-':t.kind=='in'?'+':''}${fm(t.amount)} <span class=m>${cu()}</span></span></div><div class=m>${t.kind=='transfer'?esc(t.an)+' ← '+esc(t.bn):esc(t.an)}${t.category?' · '+esc(t.category):''} · ${KL[t.kind]}</div></div>`});
  $('#l').innerHTML=h||'<div class=empty>تراکنشی پیدا نشد</div>'}
-function txForm(id){const as=accs();if(!as.length){toast('اول از تب «حساب‌ها» یک حساب بسازید');return}
+function txForm(id){const as=accs();if(!as.length){toast('اول از تب «داشبورد» یک حساب بسازید');return}
  const t=id?Q_('select * from transactions where id=?',[id])[0]:{kind:'out',date:today(),account_id:+localStorage.getItem('ua-acc')||as[0].id,amount:0,description:'',category:''};
  const op=(v)=>as.map(a=>`<option value=${a.id} ${a.id==v?'selected':''}>${esc(a.name)}${a.c?' ('+esc(a.c)+')':''}</option>`).join('');
  const dl=(n,s)=>`<datalist id=${n}>${Q_(s).map(x=>`<option value="${esc(Object.values(x)[0])}">`).join('')}</datalist>`;
  window.TK=t.kind;sheet(`<div class=seg>${Object.entries(KL).map(x=>`<button class="${x[0]==t.kind?'on':''}" data-k=${x[0]} onclick="TK='${x[0]}';document.querySelectorAll('#shc .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==TK));$('#tw').style.display=TK=='transfer'?'block':'none'">${x[1]}</button>`).join('')}</div>
  <div class=f2><div><label>تاریخ</label><input id=x_d value="${esc(t.date)}" dir=ltr><div class=row style="margin-top:6px"><button onclick="x_d.value=today()">امروز</button><button onclick="x_d.value=yest()">دیروز</button></div></div><div><label>مبلغ (${cu()})</label><input id=x_a inputmode=numeric dir=ltr value="${t.amount?fm(t.amount):''}" oninput="this.value=(Ld(this.value).replace(/\\D/g,'')*1||'').toLocaleString('en-US')"></div></div>
  <div class=f2><div><label>از / روی کارت</label><select id=x_c>${op(t.account_id)}</select></div><div id=tw style="display:${t.kind=='transfer'?'block':'none'}"><label>به کارت</label><select id=x_t>${op(t.to_account_id||(as.find(a=>a.id!=t.account_id)||as[0]).id)}</select></div></div>
- <label>توضیح</label><input id=x_e list=dd value="${esc(t.description)}" placeholder="مثلاً: ناهار، بنزین…"><label>دسته</label><input id=x_k list=dc value="${esc(t.category)}" placeholder="اختیاری">${dl('dd',`select description from transactions where description<>'' group by description order by max(id) desc limit 200`)}${dl('dc',`select category from transactions where category<>'' group by category order by count(*) desc`)}
+ <label>توضیح</label><input id=x_e list=dd value="${esc(t.description)}" placeholder="مثلاً: ناهار، بنزین…"><label>دسته</label><input id=x_k list=dc value="${esc(t.category)}" placeholder="اختیاری"><div class=chips>${cats().map(c=>`<button type=button onclick="x_k.value=this.textContent">${esc(c)}</button>`).join('')}</div>${dl('dd',`select description from transactions where description<>'' group by description order by max(id) desc limit 200`)}<datalist id=dc>${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <div class=row><button class=p onclick="saveTxUI(${id||0})">${id?'ذخیره':'ثبت'}</button>${id?`<button class=d onclick="if(confirm('این تراکنش حذف شود؟')){tomb('transactions',${id},'tx');shut();go()}">حذف</button>`:''}<button onclick="shut()">انصراف</button></div>`);
  $('#sh').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT')saveTxUI(id||0)}}
 function saveTxUI(id){const n=+Ld(x_a.value).replace(/\D/g,'');try{saveTx(id,{kind:TK,date:x_d.value,amount:Math.round(n/U()),acc:x_c.value,to:x_t.value,desc:x_e.value,cat:x_k.value})}catch(e){return toast(e.message)}
  localStorage.setItem('ua-acc',x_c.value);shut();go();toast('✓ ثبت شد')}
-function acc(){const b=bal();return`<div class="g c r"><span>جمع موجودی همه حساب‌ها</span><b class="num ${b.reduce((s,a)=>s+a.b,0)>=0?'pos':'neg'}">${fm(b.reduce((s,a)=>s+a.b,0))} ${cu()}</b></div>`+b.map(a=>`<div class="g c" onclick="V={t:'mov',id:${a.id}};go()"><div class=r><b>${esc(a.name)}${a.c?` <span class=m>(${esc(a.c)})</span>`:''}</b><b class="num ${a.b>=0?'pos':'neg'}">${fm(a.b)} ${cu()}</b></div><div class=m>اولیه ${fm(a.o)} · واریز ${fm(a.i)} · هزینه ${fm(a.x)} · انتقال ${fm(a.ti-a.to_)}</div></div>`).join('')+`<button class="p fab" onclick="accForm()">＋ حساب جدید</button>`}
+const GR=['#7b2ff7,#3b7bff','#0f8b8d,#19b3e6','#c2377a,#7b2ff7','#1e2b5c,#4a5bd4','#b35c00,#d62f4b'];
+function acc(){const b=bal(),total=b.reduce((s,a)=>s+a.b,0),[f,t]=range('month');
+ const mo=Q_('select * from transactions where date>=? and date<=?',[f,t]),sum=(k,id)=>mo.filter(x=>x.kind==k&&(!id||x.account_id==id)).reduce((s,x)=>s+x.amount,0);
+ const by={};mo.filter(x=>x.kind=='out').forEach(x=>{const c=x.category||'بدون دسته';by[c]=(by[c]||0)+x.amount});const top=Object.entries(by).sort((x,y)=>y[1]-x[1]),max=top[0]?.[1];
+ return`<div class="g c"><span class=m>موجودی کل (${cu()})</span><div><b class="num ${total>=0?'pos':'neg'}" style="font-size:28px">${fm(total)}</b></div></div><div class=tiles><div class=g><span class=m>واریز ماه</span><b class="pos num">${fm(sum('in'))}</b></div><div class=g><span class=m>هزینه ماه</span><b class="neg num">${fm(sum('out'))}</b></div><div class=g><span class=m>تعداد کارت</span><b>${b.length}</b></div></div>
+ <div class=day>کارت‌ها</div><div class=cards>${b.map((a,i)=>`<div class=bc style="background:linear-gradient(135deg,${GR[i%GR.length]})" onclick="V={t:'mov',id:${a.id}};go()"><div class=r><b>${esc(a.name)}</b><span dir=ltr>•••• ${esc(a.c||'----')}</span></div><div><b class=num>${fm(a.b)}</b> ${cu()}</div><div class=r><span>واریز ماه ${fm(sum('in',a.id))}</span><span>هزینه ماه ${fm(sum('out',a.id))}</span></div><div class=row><button onclick="event.stopPropagation();Q.a='${a.id}';Q.p='all';Q.c=Q.k=Q.s='';V={t:'tx'};go()">تراکنش‌ها</button><button onclick="event.stopPropagation();accForm(${a.id})">ویرایش / حذف</button></div></div>`).join('')}</div>
+ ${top.length?`<div class="g c"><b>هزینه این ماه به تفکیک دسته</b>${top.map(([c,v])=>`<div class=r><span>${esc(c)}</span><span class=num>${fm(v)}</span></div><div class=br style="width:${v/max*100}%"></div>`).join('')}</div>`:''}<button class="p fab" onclick="accForm()">＋ کارت جدید</button>`}
 function mov(){const a=bal().find(x=>x.id==V.id);let c=a.o;const r=Q_('select t.id,t.date,t.kind,t.description d,t.account_id s,t.amount m,y.name yn,x.name xn from transactions t join accounts x on x.id=t.account_id left join accounts y on y.id=t.to_account_id where t.account_id=? or t.to_account_id=? order by t.date,t.id',[a.id,a.id]);
  return`<div class="g c"><div class=r><b>${esc(a.name)}</b><b class="num ${a.b>=0?'pos':'neg'}">${fm(a.b)} ${cu()}</b></div><div class=row><button onclick="V={t:'acc'};go()">→ بازگشت</button><button onclick="accForm(${a.id})">ویرایش حساب</button></div></div><div class="g c"><div class="r m"><span>موجودی اولیه</span><span class=num>${fm(a.o)}</span></div></div>`+
  r.map(t=>{const d=t.kind=='in'?t.m:t.kind=='out'?-t.m:t.s==a.id?-t.m:t.m;c+=d;return`<div class="g c" onclick="txForm(${t.id})"><div class=r><b>${esc(t.d)||KL[t.kind]}</b><span class="num ${d>0?'pos':'neg'}">${d>0?'+':''}${fm(d)}</span></div><div class=r><span class=m>${t.date}${t.kind=='transfer'?' · '+esc(t.s==a.id?t.yn:t.xn):''}</span><span class="m num">${fm(c)}</span></div></div>`}).join('')}
@@ -207,10 +244,10 @@ function accForm(id){const a=id?Q_('select * from accounts where id=?',[id])[0]:
 function saveAcc(id){const n=y_n.value.trim();if(!n)throw Error('نام حساب را وارد کنید');const o=Math.round((+Ld(y_o.value).replace(/[^\d-]/g,'')||0)/U()),c=Ld(y_c.value).replace(/\D/g,'');
  try{id?run('update accounts set name=?,opening=?,card_last4=?,updated_at=? where id=?',[n,o,c,now(),id]):run('insert into accounts(name,opening,card_last4,uid,updated_at) values(?,?,?,?,?)',[n,o,c,uid(),now()])}catch(e){throw Error(/UNIQUE/.test(e.message)?'حسابی با این نام از قبل هست':e.message)}shut();go()}
 function delAcc(id){if(Q_('select count(*) c from transactions where account_id=? or to_account_id=?',[id,id])[0].c)throw Error('این حساب تراکنش دارد و حذف نمی‌شود');if(!confirm('حساب حذف شود؟'))return;tomb('accounts',id,'account');shut();V={t:'acc'};go()}
-const sync=()=>`<div class="g c">نسخه بارگذاری‌شده: <b>${N}</b><br>مخزن: <span dir=ltr>${esc(S.repo)}</span><br>${dirty?'<b class=neg>تغییرات ارسال‌نشده دارید</b>':'<span class=pos>همه چیز همگام است</span>'}
+const sync=()=>`<div class="g c">نسخه پنل: <b>${VER}</b><br>نسخه بارگذاری‌شده: <b>${N}</b><br>مخزن: <span dir=ltr>${esc(S.repo)}</span><br>${dirty?'<b class=neg>تغییرات ارسال‌نشده دارید</b>':'<span class=pos>همه چیز همگام است</span>'}
  <div class=row><button class=p onclick="act(push)">ارسال به گیت‌هاب</button><button onclick="act(mergePull)">دریافت و ادغام</button></div><div class="m" style="margin-top:10px">اگر روی گیت‌هاب نسخه جدیدتری (مثلاً از برنامه رایانه) باشد، هنگام ارسال خودکار ادغام می‌شود و چیزی از دست نمی‌رود.</div></div>
  <div class="g c"><label style="margin-top:0">واحد پول</label><div class=seg>${[['toman','تومان'],['rial','ریال']].map(x=>`<button class="${(U()==10?'rial':'toman')==x[0]?'on':''}" onclick="run('insert or replace into settings(key,value) values(?,?)',['currency','${x[0]}']);go()">${x[1]}</button>`).join('')}</div>
- <label>پوسته</label><div class=seg><button onclick="localStorage.setItem('ua-theme','light');setTheme('light')">☀ روز</button><button onclick="localStorage.setItem('ua-theme','dark');setTheme('dark')">☾ شب</button></div></div>`;
+ <label>پوسته</label><div class=seg><button onclick="localStorage.setItem('ua-theme','light');setTheme('light')">☀ روز</button><button onclick="localStorage.setItem('ua-theme','dark');setTheme('dark')">☾ شب</button></div></div>`+catCard();
 async function boot(){try{SQL=SQL||await initSqlJs({locateFile:f=>f});const c=await kv('get','cfg');if(!c){V={t:'setup'};return go()}V={t:'lock'};go();await unlock(c);toast('در حال دریافت…');await pull();V={t:'tx'};go()}catch(e){toast(e.message||String(e))}}
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
